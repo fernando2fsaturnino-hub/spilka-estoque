@@ -2,13 +2,12 @@
 // Para levar o app para outra fazenda, troque só este arquivo (e os dados iniciais).
 
 export const firebaseConfig = {
-  // PREENCHER com a configuração do app Web do projeto Firebase "spilka-estoque"
-  apiKey: "PREENCHER",
+  apiKey: "AIzaSyADkXVbz8SkdJnxfQIsIVUFZsD63swXq8Q",
   authDomain: "spilka-estoque.firebaseapp.com",
   projectId: "spilka-estoque",
   storageBucket: "spilka-estoque.firebasestorage.app",
-  messagingSenderId: "PREENCHER",
-  appId: "PREENCHER"
+  messagingSenderId: "1034193684367",
+  appId: "1:1034193684367:web:a7405435f288af94622dfa"
 };
 
 export const FAZENDA = {
