@@ -14,7 +14,7 @@ export const firebaseConfig = {
 export const FAZENDA = {
   nome: "Spilka Agronegócios",
   local: "Conceição do Araguaia – PA",
-  proprietario: "Matheus e Murilo Spilka",
+  proprietario: "Mateus e Murilo Spilka",
   responsavel: "Eng. Agr. Fernando Ferreira Saturnino – AgroSatur Consultoria"
 };
 
