@@ -250,7 +250,7 @@ function telaInicio() {
   if (!S.carregado) return `<div class="vazio">Carregando dados...</div>`;
   if (!S.produtos.length) {
     return `<div class="card"><h3>Bem-vindo!</h3><p>O estoque ainda está vazio.</p>
-      ${isAdmin() ? `<p>Toque abaixo para carregar o estoque inicial (${DADOS.produtos.length} produtos, ${DADOS.talhoes.length} talhões e máquinas).</p><button class="btn primario" data-acao="importar">Carregar estoque inicial</button>` : '<p>Aguarde o administrador carregar o estoque inicial.</p>'}</div>`;
+      ${isAdmin() ? `<p>Toque abaixo para carregar o estoque de 11/12/2026 (${DADOS.produtos.length} produtos, ${DADOS.talhoes.length} talhões, ${(DADOS.aplicacoes || []).length} aplicações já feitas e máquinas).</p><button class="btn primario" data-acao="importar">Carregar estoque inicial</button>` : '<p>Aguarde o administrador carregar o estoque inicial.</p>'}</div>`;
   }
   const L = S.produtos.filter((p) => p.unid === 'L').reduce((a, p) => a + (p.qtd || 0), 0);
   const K = S.produtos.filter((p) => p.unid === 'kg').reduce((a, p) => a + (p.qtd || 0), 0);
@@ -1471,7 +1471,7 @@ async function importar() {
   if (!isAdmin()) return;
   const ex = await getDocs(collection(db, 'produtos'));
   if (!ex.empty) return toast('O estoque já foi carregado', 'erro');
-  if (!confirm(`Carregar ${DADOS.produtos.length} produtos, ${DADOS.lotes.length} lotes, ${DADOS.talhoes.length} talhões e as máquinas?`)) return;
+  if (!confirm(`Carregar ${DADOS.produtos.length} produtos, ${DADOS.talhoes.length} talhões, ${(DADOS.aplicacoes || []).length} aplicações já feitas e as máquinas?`)) return;
   const b = writeBatch(db);
   const ids = {};
   DADOS.produtos.forEach((p) => {
@@ -1483,6 +1483,7 @@ async function importar() {
   DADOS.lotes.forEach((l) => b.set(doc(collection(db, 'lotes')), { ...l, produtoId: ids[l.produto] || '', criadoEm: serverTimestamp() }));
   DADOS.talhoes.forEach((t) => b.set(doc(db, 'talhoes', slug(t.nome)), t));
   DADOS.maquinas.forEach((m) => b.set(doc(db, 'maquinas', slug(m.nome)), m));
+  (DADOS.aplicacoes || []).forEach((ap) => b.set(doc(collection(db, 'aplicacoes')), { ...ap, itens: [], historico: true, ...quem(), criadoEm: serverTimestamp() }));
   gravar(b, 'Estoque inicial carregado!');
 }
 
