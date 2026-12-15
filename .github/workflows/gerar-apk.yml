@@ -1,0 +1,100 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      FB_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Aceitar licenças do Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Montar o aplicativo
+        env:
+          VERSAO: 1.0.${{ github.run_number }}
+        run: npm run build
+
+      - name: Criar projeto Android
+        run: npx cap add android
+
+      - name: Ícone, tela de abertura e ajustes
+        run: |
+          cp -r android-res/mipmap-* android/app/src/main/res/
+          cp android-res/values/ic_launcher_background.xml android/app/src/main/res/values/
+          find android/app/src/main/res -name 'splash.png' -exec cp android-res/splash.png {} \;
+          sed -i 's/minifyEnabled true/minifyEnabled false/' android/app/build.gradle
+          sed -i 's/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' android/app/build.gradle
+          grep -n 'versionCode\|versionName' android/app/build.gradle
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Assinar APK
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          echo "$KS_B64" | base64 -d > assinatura.keystore
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk alinhado.apk
+          "$BT/apksigner" sign --ks assinatura.keystore --ks-pass env:KS_PASS --key-pass env:KS_PASS --ks-key-alias spilkaestoque --out Spilka-Estoque.apk alinhado.apk
+
+      - name: Disponibilizar APK para download
+        uses: actions/upload-artifact@v5
+        with:
+          name: Spilka-Estoque-APK
+          path: Spilka-Estoque.apk
+
+      - name: Publicar na página de download (Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" Spilka-Estoque.apk \
+            --title "Spilka Estoque – versão 1.0.${{ github.run_number }}" \
+            --notes "Baixe o arquivo Spilka-Estoque.apk abaixo e envie para o celular." --latest
+
+      - name: Preparar site da fazenda (versão web e aviso de versão)
+        run: |
+          # O plano gratuito (Spark) do Firebase não aceita arquivos .apk no site;
+          # o APK fica na página de Releases do GitHub.
+          echo '{"versao": "1.0.${{ github.run_number }}", "apk": "https://github.com/${{ github.repository }}/releases/download/v1.0.${{ github.run_number }}/Spilka-Estoque.apk"}' > dist/versao.json
+          cat dist/versao.json
+
+      - name: Publicar no Firebase Hosting
+        if: ${{ env.FB_SA != '' }}
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: spilka-estoque
+
+      - name: Aviso se o Firebase Hosting ainda não foi configurado
+        if: ${{ env.FB_SA == '' }}
+        run: echo "::warning::Falta o segredo FIREBASE_SERVICE_ACCOUNT. Veja o LEIA-ME, seção 'Repositório privado'."

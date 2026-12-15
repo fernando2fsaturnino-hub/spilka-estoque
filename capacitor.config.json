@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.agrosatur.spilkaestoque",
+  "appName": "Spilka Agronegócios - Estoque",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}
