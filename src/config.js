@@ -19,6 +19,6 @@ export const FAZENDA = {
 
 // E-mail do administrador principal (tem acesso total e cadastra os demais usuários)
 // Chave pública de notificações web (Firebase > Cloud Messaging > Configurações da Web > Par de chaves). Vazia até ser configurada.
-export const VAPID_KEY = '';
+export const VAPID_KEY = 'BO5ypKbbGs_WKwbWLMcpk-pnRZbanJvoFZrWGyZbl_nuT12Gm7QMx7ZBqEp8mL-g43NpUN8_yE5e8D7qx62soFI';
 
 export const ADMIN_EMAIL = "agrosaturconsultoria@gmail.com";

@@ -1,6 +1,13 @@
+// Avisos com o app fechado (alerta de fungicida)
+importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+firebase.initializeApp({"apiKey":"AIzaSyADkXVbz8SkdJnxfQIsIVUFZsD63swXq8Q","authDomain":"spilka-estoque.firebaseapp.com","projectId":"spilka-estoque","storageBucket":"spilka-estoque.firebasestorage.app","messagingSenderId":"1034193684367","appId":"1:1034193684367:web:a7405435f288af94622dfa"});
+firebase.messaging();
+self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(clients.matchAll({ type: 'window' }).then((l) => l.length ? l[0].focus() : clients.openWindow('./'))); });
+
 // Guarda o aplicativo no aparelho para abrir sem internet (versão web/iPhone).
 // Página: busca a versão nova na internet; sem sinal, usa a guardada.
-const CACHE = 'spilka-app-v1';
+const CACHE = 'spilka-app-v2';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html']).catch(() => {}))); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => {
